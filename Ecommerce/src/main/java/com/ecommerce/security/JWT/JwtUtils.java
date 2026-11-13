@@ -36,7 +36,7 @@ public class JwtUtils
     @Value("${spring.app.cookieName}")
     private String jwtCookieName;
 
-    //Getting JWT from Header
+    //Extracting JWT token from request header
     public String extractTokenFromHeader(HttpServletRequest request)
     {
         String bearerToken = request.getHeader("Authorization");
@@ -63,8 +63,6 @@ public class JwtUtils
     //Generating Token for username
     public String generateTokenForUsername(String username)
     {
-        //String username = userDetails.getUsername();
-
         return Jwts.builder()
                 .subject(username)
                 .issuedAt(new Date())

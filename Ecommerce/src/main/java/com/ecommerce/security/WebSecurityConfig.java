@@ -39,24 +39,10 @@ import java.util.Set;
 public class WebSecurityConfig
 {
     @Autowired
-    private UserDetailsImpl userDetails;
-
-    @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
     @Autowired
     private AuthEntryPointJwt unauthorizedHandler;
-
-    @Autowired
-    private RoleRepository roleRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-//    @Bean
-//    public AuthTokenFilter authTokenFilter() {
-//        return new AuthTokenFilter();
-//    }
 
     @Autowired @Lazy
     private AuthTokenFilter authTokenFilter;
@@ -67,8 +53,7 @@ public class WebSecurityConfig
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception
-    {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 

@@ -35,7 +35,8 @@ public class UserDetailsImpl implements UserDetails
 
     private Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Long id, String username, String email, String password, Collection<? extends GrantedAuthority> authorities) {
+    public UserDetailsImpl(Long id, String username, String email, String password, Collection<? extends GrantedAuthority> authorities)
+    {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -96,6 +97,7 @@ public class UserDetailsImpl implements UserDetails
     @Override
     public boolean equals(@Nullable Object o)
     {
+        //comparing the address of object.
         if (this == o)
             return true;
 
@@ -103,6 +105,12 @@ public class UserDetailsImpl implements UserDetails
             return false;
 
         UserDetailsImpl user = (UserDetailsImpl) o;
-        return Objects.equals(id, user.id);
+        return Objects.equals(email, user.email) && Objects.equals(id, user.id);
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Objects.hash(id);
     }
 }

@@ -158,6 +158,8 @@ public class AuthController
         if(authentication == null) return ResponseEntity.badRequest().body(new MessageResponse("You are not logged in."));
         ResponseCookie nullCookie = jwtUtils.cleanJwtCookie();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, nullCookie.toString()).body(new MessageResponse("Logout successful."));
+
+        
     }
 
 }
