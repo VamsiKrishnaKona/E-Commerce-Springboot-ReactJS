@@ -3,6 +3,7 @@ package com.ecommerce.security.service;
 import com.ecommerce.model.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -17,8 +18,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @NoArgsConstructor
-@Data
-@Component
+@Getter
 public class UserDetailsImpl implements UserDetails
 {
     @Serial
@@ -97,7 +97,7 @@ public class UserDetailsImpl implements UserDetails
     @Override
     public boolean equals(@Nullable Object o)
     {
-        //comparing the address of object.
+        //comparing the reference of objects.
         if (this == o)
             return true;
 
@@ -105,7 +105,7 @@ public class UserDetailsImpl implements UserDetails
             return false;
 
         UserDetailsImpl user = (UserDetailsImpl) o;
-        return Objects.equals(email, user.email) && Objects.equals(id, user.id);
+        return Objects.equals(id, user.id);
     }
 
     @Override

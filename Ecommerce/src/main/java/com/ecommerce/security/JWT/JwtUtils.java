@@ -49,6 +49,7 @@ public class JwtUtils
     }
 
     //Get JWT from the Cookie
+
     public String getTokenFromCookie(HttpServletRequest request)
     {
         Cookie cookie = WebUtils.getCookie(request, jwtCookieName);
@@ -75,14 +76,12 @@ public class JwtUtils
     {
         String JwtToken = generateTokenForUsername(userPrincipal.getUsername());
 
-        ResponseCookie responseCookie = ResponseCookie
+        return ResponseCookie
                 .from(jwtCookieName, JwtToken)
                 .path("/api")
                 .httpOnly(false)
                 .maxAge(24 * 60 * 60)
                 .build();
-
-        return responseCookie;
     }
 
     public ResponseCookie cleanJwtCookie()

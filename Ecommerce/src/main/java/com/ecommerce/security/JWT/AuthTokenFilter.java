@@ -37,20 +37,28 @@ public class AuthTokenFilter extends OncePerRequestFilter
 
         try
         {
+            //extracting the JWT from the request
             //String jwt = jwtUtils.extractTokenFromHeader(request);
             String jwt = jwtUtils.getTokenFromCookie(request);
 
+            //check JWT isPresent && Valid
             if(jwt != null && jwtUtils.validateToken(jwt))
             {
+                //Getting username from JWT
                 String username = jwtUtils.getUsernameFromToken(jwt);
+
+                //Getting userDetail object using extracted username
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
+                //Creating Authentication Object
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
+                //Here we are providing request related details to authentication object.
                 authentication.setDetails(
                         new WebAuthenticationDetailsSource().buildDetails(request));
 
+                //Providing Authentication Object to the SecurityContext
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
                 logger.debug("Roles from JWT: {}", authentication.getAuthorities());
