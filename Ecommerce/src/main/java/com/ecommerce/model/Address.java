@@ -43,7 +43,7 @@ public class Address
     private String country;
 
     @NotBlank
-    @Size(min = 6, message = "Pincode name must contain least 6 characters.")
+    @Size(min = 6, message = "Pin code name must contain least 6 characters.")
     private String pincode;
 
     public Address(String street, String buildingName, String city, String state, String country, String pincode) {
@@ -56,8 +56,9 @@ public class Address
     }
 
     @ToString.Exclude
-    @ManyToMany(mappedBy = "addresses")
-    private List<User> users;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
 
 }

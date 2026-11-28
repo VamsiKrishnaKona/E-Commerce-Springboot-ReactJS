@@ -17,14 +17,12 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Seeds an empty H2 catalog and missing user carts after users have been created. */
+/** Seeds an empty catalog and missing user carts after users have been created. */
 @Component
 @Order(1)
 @ConditionalOnProperty(name = "app.seed-data.enabled", havingValue = "true")
@@ -60,30 +58,21 @@ public class CatalogDataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
-    private final DataSource dataSource;
 
     public CatalogDataInitializer(CategoryRepository categoryRepository,
                                   ProductRepository productRepository,
                                   UserRepository userRepository,
-                                  CartRepository cartRepository,
-                                  DataSource dataSource) {
+                                  CartRepository cartRepository) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.cartRepository = cartRepository;
-        this.dataSource = dataSource;
     }
 
     @Override
     @Transactional
-    public void run(String... args) throws Exception {
-        try (Connection connection = dataSource.getConnection()) {
-            if (!"H2".equalsIgnoreCase(connection.getMetaData().getDatabaseProductName())) {
-                return;
-            }
-        }
-
-        // Preserve catalog edits if an H2 database is reused across restarts.
+    public void run(String... args) {
+        // Preserve catalog edits when the database is reused across restarts.
         if (categoryRepository.count() > 0 || productRepository.count() > 0) {
             log.info("Skipping sample catalog: categories or products already exist.");
         } else {
@@ -117,7 +106,7 @@ public class CatalogDataInitializer implements CommandLineRunner {
             }
         }
 
-        log.info("Seeded H2 catalog with 20 categories and 40 products.");
+        log.info("Seeded catalog with 20 categories and 40 products.");
     }
 
     private void seedCarts() {
@@ -158,6 +147,6 @@ public class CatalogDataInitializer implements CommandLineRunner {
             seededCarts++;
         }
 
-        log.info("Seeded {} H2 user carts with 3 distinct products each.", seededCarts);
+        log.info("Seeded {} user carts with 3 distinct products each.", seededCarts);
     }
 }
