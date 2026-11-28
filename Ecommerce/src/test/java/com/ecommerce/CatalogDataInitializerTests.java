@@ -1,9 +1,15 @@
 package com.ecommerce;
 
 import com.ecommerce.config.CatalogDataInitializer;
+import com.ecommerce.model.Cart;
+import com.ecommerce.model.CartItem;
 import com.ecommerce.model.Product;
+import com.ecommerce.model.User;
+import com.ecommerce.repository.CartRepository;
 import com.ecommerce.repository.CategoryRepository;
 import com.ecommerce.repository.ProductRepository;
+import com.ecommerce.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,6 +32,15 @@ class CatalogDataInitializerTests {
 
     @Autowired
     private CatalogDataInitializer initializer;
+
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     @Transactional
@@ -52,5 +67,61 @@ class CatalogDataInitializerTests {
         assertThat(categoryRepository.count()).isEqualTo(20);
         assertThat(productRepository.findAll()).extracting(Product::getProductId)
                 .containsExactlyInAnyOrderElementsOf(products.stream().map(Product::getProductId).toList());
+    }
+
+    @Test
+    @Transactional
+    void startupSeedsEveryUserCartAndRerunsPreserveItems() throws Exception {
+        var users = userRepository.findAll();
+        assertThat(users).extracting(User::getUserName).contains("user1", "seller1", "admin");
+        assertThat(cartRepository.count()).isEqualTo(users.size());
+        for (User user : users) {
+            assertSeededCart(cartRepository.findCartByEmail(user.getEmail()), user.getUserId());
+        }
+
+        var quantities = cartRepository.findAll().stream()
+                .flatMap(cart -> cart.getCartItems().stream())
+                .collect(Collectors.toMap(CartItem::getCartItemId, CartItem::getQuantity));
+
+        initializer.run();
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(cartRepository.count()).isEqualTo(users.size());
+        var savedQuantities = cartRepository.findAll().stream()
+                .flatMap(cart -> cart.getCartItems().stream())
+                .collect(Collectors.toMap(CartItem::getCartItemId, CartItem::getQuantity));
+        assertThat(savedQuantities).isEqualTo(quantities);
+    }
+
+    @Test
+    @Transactional
+    void existingCatalogStillSeedsCartForAUserWithoutOne() throws Exception {
+        User user = userRepository.save(new User("cart-test", "cart-test@example.com", "test-password"));
+        long cartCount = cartRepository.count();
+
+        initializer.run();
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(cartRepository.count()).isEqualTo(cartCount + 1);
+        assertSeededCart(cartRepository.findCartByEmail(user.getEmail()), user.getUserId());
+    }
+
+    private void assertSeededCart(Cart cart, Long userId) {
+        assertThat(cart).isNotNull();
+        assertThat(cart.getUser().getUserId()).isEqualTo(userId);
+        assertThat(cart.getCartItems()).hasSize(3);
+        assertThat(cart.getCartItems()).extracting(item -> item.getProduct().getProductId())
+                .doesNotHaveDuplicates();
+        assertThat(cart.getCartItems()).allSatisfy(item -> {
+            assertThat(item.getCart().getCartId()).isEqualTo(cart.getCartId());
+            assertThat(item.getQuantity()).isBetween(1, Math.min(5, item.getProduct().getQuantity()));
+            assertThat(item.getProductPrice()).isEqualTo(item.getProduct().getSpecialPrice());
+            assertThat(item.getDiscount()).isEqualTo(item.getProduct().getDiscount());
+        });
+        double expectedTotal = cart.getCartItems().stream()
+                .mapToDouble(item -> item.getProductPrice() * item.getQuantity()).sum();
+        assertThat(cart.getTotalPrice()).isCloseTo(expectedTotal, within(0.005));
     }
 }
