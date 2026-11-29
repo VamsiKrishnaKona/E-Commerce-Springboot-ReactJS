@@ -77,6 +77,7 @@ public class WebSecurityConfig
 
         http.authorizeHttpRequests(authorizeRequests ->
                 authorizeRequests
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 "/h2-console/**",
                                 "/api/auth/**",
