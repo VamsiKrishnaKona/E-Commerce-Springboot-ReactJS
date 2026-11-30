@@ -170,6 +170,9 @@ public class CartServiceImpl implements CartService
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart", "cart-id",  cartId));
 
+        if(cart.getCartItems().isEmpty())
+            throw new APIException("Cart is Empty.");
+
         //Find the product using ProductId and check stock availability.
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "product-id",  productId));
@@ -196,7 +199,12 @@ public class CartServiceImpl implements CartService
 
         if(updatedQuantity == 0)
         {
-            cartItemRepository.deleteCartItemByCartIdAndProductId(cartId, productId);
+            // Remove from both loaded parent collections so the response and total
+            // reflect the removal, then delete through Hibernate's entity lifecycle.
+            Long cartItemId = cartItem.getCartItemId();
+            cart.getCartItems().removeIf(item -> cartItemId.equals(item.getCartItemId()));
+            product.getProducts().removeIf(item -> cartItemId.equals(item.getCartItemId()));
+            cartItemRepository.delete(cartItem);
         }
         else
         {
